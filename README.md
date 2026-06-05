@@ -1,5 +1,7 @@
 # vehicle-reid-experiment-tuning
 
+The project report is available here: [`report.pdf`](./report.pdf).
+
 This repository presents a hybrid vehicle re-identification study on the VeRi benchmark. It separates the experiment archive into two explicit tracks:
 
 - `core`: a controlled 10-epoch tuning sequence with step-by-step architecture, augmentation, learning-rate, batch-size, and optimizer decisions
