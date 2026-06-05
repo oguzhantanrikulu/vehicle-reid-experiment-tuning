@@ -1,0 +1,25 @@
+track,stage,plot_order,log_file,display_name,short_label,backbone,optimizer,learning_rate,batch_size,epochs,height,width,random_erase,color_jitter,mAP,rank1,rank5,rank10,elapsed
+core,architecture,1,core/architecture_mobilenet_v3_small_ep10.log,MobileNetV3-Small baseline,MobileNetV3-Small,mobilenet_v3_small,amsgrad,0.0003,64,10,128,256,False,False,42.5,78.0,88.9,92.9,0:12:21
+core,architecture,2,core/architecture_vgg16_ep10.log,VGG16 baseline,VGG16,vgg16,amsgrad,0.0003,64,10,128,256,False,False,27.3,65.8,78.2,84.9,0:43:24
+core,architecture,3,core/architecture_resnet50_ep10.log,ResNet-50 baseline,ResNet-50,resnet50,amsgrad,0.0003,64,10,224,224,False,False,58.1,87.5,95.2,96.9,0:45:57
+core,augmentation,1,core/augmentation_baseline_ep10.log,Default augmentation baseline,Baseline,resnet50,amsgrad,0.0003,64,10,224,224,False,False,58.1,87.5,95.2,96.9,0:45:57
+core,augmentation,2,core/augmentation_random_erase_ep10.log,Default + random erasing,Default + RE,resnet50,amsgrad,0.0003,64,10,224,224,True,False,59.9,86.6,94.6,97.0,0:47:35
+core,augmentation,3,core/augmentation_color_jitter_ep10.log,Default + color jitter,Default + CJ,resnet50,amsgrad,0.0003,64,10,224,224,False,True,58.2,85.7,94.2,96.8,0:47:49
+core,augmentation,4,core/augmentation_re_plus_cj_ep10.log,Default + random erasing + color jitter,Default + RE + CJ,resnet50,amsgrad,0.0003,64,10,224,224,True,True,60.3,86.9,94.0,96.5,0:46:36
+core,learning_rate,1,core/learning_rate_default_3e-4_ep10.log,Learning rate 3e-4 (default),3e-4,resnet50,amsgrad,0.0003,64,10,224,224,True,True,60.3,86.9,94.0,96.5,0:46:36
+core,learning_rate,2,core/learning_rate_1e-2_ep10.log,Learning rate 1e-2,1e-2,resnet50,amsgrad,0.01,64,10,224,224,True,True,15.6,32.4,51.1,60.9,0:45:30
+core,learning_rate,3,core/learning_rate_1e-3_ep10.log,Learning rate 1e-3,1e-3,resnet50,amsgrad,0.001,64,10,224,224,True,True,43.1,76.6,87.7,92.2,0:45:40
+core,learning_rate,4,core/learning_rate_1e-4_ep10.log,Learning rate 1e-4,1e-4,resnet50,amsgrad,0.0001,64,10,224,224,True,True,62.6,89.0,95.4,97.5,0:46:00
+core,learning_rate,5,core/learning_rate_3e-5_ep10.log,Learning rate 3e-5,3e-5,resnet50,amsgrad,3e-05,64,10,224,224,True,True,58.2,85.2,93.5,95.8,0:46:01
+core,batch_size,1,core/batch_size_16_ep10.log,Batch size 16,16,resnet50,amsgrad,0.0001,16,10,224,224,True,True,63.7,91.3,96.1,97.6,0:58:59
+core,batch_size,2,core/batch_size_32_ep10.log,Batch size 32,32,resnet50,amsgrad,0.0001,32,10,224,224,True,True,63.2,89.7,95.6,97.6,1:02:11
+core,batch_size,3,core/batch_size_64_ep10.log,Batch size 64 (default),64,resnet50,amsgrad,0.0001,64,10,224,224,True,True,62.6,89.0,95.4,97.5,0:46:00
+core,batch_size,4,core/batch_size_128_ep10.log,Batch size 128,128,resnet50,amsgrad,0.0001,128,10,224,224,True,True,62.1,88.0,95.0,97.6,13:21:13
+core,optimizer,1,core/optimizer_amsgrad_ep10.log,AMSGrad optimizer,AMSGrad,resnet50,amsgrad,0.0001,32,10,224,224,True,True,63.2,89.7,95.6,97.6,1:02:11
+core,optimizer,2,core/optimizer_sgd_ep10.log,SGD optimizer,SGD,resnet50,sgd,0.0001,32,10,224,224,True,True,27.2,53.5,69.7,78.5,0:59:49
+core,optimizer,3,core/optimizer_adam_ep10.log,Adam optimizer,Adam,resnet50,adam,0.0001,32,10,224,224,True,True,57.0,86.6,94.3,96.8,0:54:01
+extended,architecture,1,extended/architecture_mobilenet_v3_small_ep30.log,MobileNetV3-Small baseline (30 epochs),MobileNetV3-Small,mobilenet_v3_small,amsgrad,0.0003,64,30,224,224,False,False,49.4,85.5,93.0,95.2,0:48:21
+extended,architecture,2,extended/architecture_resnet34_ep30.log,ResNet-34 baseline (30 epochs),ResNet-34,resnet34,amsgrad,0.0003,64,30,224,224,False,False,60.2,88.7,95.1,97.1,1:35:51
+extended,architecture,3,extended/architecture_resnet50_ep30.log,ResNet-50 baseline (30 epochs),ResNet-50,resnet50,amsgrad,0.0003,64,30,224,224,False,False,63.5,89.5,95.5,97.2,3:01:37
+extended,follow_up,1,extended/optimizer_adam_resnet50_re_ep30.log,ResNet-50 + random erasing + Adam (30 epochs),ResNet-50 RE Adam,resnet50,adam,0.0003,64,30,224,224,True,False,63.9,90.6,96.4,98.0,6:09:31
+extended,follow_up,2,extended/best_resnet50_re_amsgrad_lr1e4_ep30.log,ResNet-50 + random erasing + AMSGrad (30 epochs),ResNet-50 RE AMSGrad,resnet50,amsgrad,0.0001,64,30,224,224,True,False,65.9,90.4,95.9,97.7,4:05:44

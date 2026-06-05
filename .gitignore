@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.idea/
+.venv/
+venv/
+tmp/
+
+data/VeRi/
+data/VehicleID/
+
+*.pth.tar
+*.pth.tar-*
+
