@@ -93,3 +93,17 @@ python scripts/render_report.py
 ## Run Template
 
 Example commands are in `scripts/run_selected_experiments.sh`. Set `DATA_ROOT` to the directory that contains `VeRi/`.
+
+## Credits
+
+Parts of the training code build on openly available re-identification code. Source references are also kept in the individual files:
+
+- Hard-mining triplet loss and logging utilities: [open-reid](https://github.com/Cysu/open-reid) (Hermans et al., *In Defense of the Triplet Loss for Person Re-Identification*, arXiv:1703.07737)
+- Random Erasing augmentation: [zhunzhong07/Random-Erasing](https://github.com/zhunzhong07/Random-Erasing) (Zhong et al., AAAI 2020)
+- `AverageMeter`: [pytorch/examples](https://github.com/pytorch/examples/blob/main/imagenet/main.py)
+- ImageNet-pretrained backbones: [torchvision](https://pytorch.org/vision/stable/models.html)
+- Dataset: VeRi (Liu et al., ICME 2016), not redistributed here
+
+## License
+
+Code in this repository is released under the [MIT License](LICENSE). Third-party code keeps the terms of its original project.
