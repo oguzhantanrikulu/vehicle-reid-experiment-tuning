@@ -1,5 +1,7 @@
 import ast
+import argparse
 import csv
+import io
 import re
 from pathlib import Path
 
@@ -251,7 +253,7 @@ def parse_log(entry):
     return row
 
 
-def main():
+def render_csv():
     rows = [parse_log(entry) for entry in MANIFEST]
     fieldnames = [
         "track",
@@ -276,12 +278,32 @@ def main():
         "elapsed",
     ]
 
-    with OUTPUT_CSV.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    handle = io.StringIO(newline="")
+    writer = csv.DictWriter(handle, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(rows)
+    return handle.getvalue(), len(rows)
 
-    print(f"Wrote {OUTPUT_CSV}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Validate the archive or create a new CSV without overwriting it.")
+    parser.add_argument("--output", type=Path, help="Write a new, non-existing CSV outside results.csv")
+    args = parser.parse_args()
+    content, count = render_csv()
+    if args.output is None:
+        # Compare parsed cells rather than platform-specific CRLF/LF bytes.
+        archived = list(csv.reader(OUTPUT_CSV.read_text(encoding="utf-8").splitlines()))
+        rebuilt = list(csv.reader(content.splitlines()))
+        if archived != rebuilt:
+            raise SystemExit("Archive mismatch: inspect logs and results.csv; no files were written")
+        print(f"Verified {count} archived runs against results.csv; no files were written")
+        return
+    if args.output.resolve() == OUTPUT_CSV.resolve() or args.output.exists():
+        parser.error("Output must be a new file; the reference results.csv is protected")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", newline="", encoding="utf-8") as handle:
+        handle.write(content)
+    print(f"Wrote {count} rows to {args.output}")
 
 
 if __name__ == "__main__":

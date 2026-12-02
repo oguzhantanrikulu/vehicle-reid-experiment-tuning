@@ -1,128 +1,69 @@
+"""NumPy retrieval metrics for an explicit, already constructed query/gallery split.
+
+VeRi removes same-identity/same-camera gallery items for each query. VehicleID
+uses no camera filter; constructing/repeating its single-shot gallery is the
+caller's responsibility. A call here does not perform repeated trials.
+"""
+
 import numpy as np
 
 
-def eval_vehicleid(distmat, q_pids, g_pids, q_camids, g_camids, max_rank):
-    """Evaluation with vehicleid metric
-    Key: gallery contains one images for each test vehicles and the other images in test
-         use as query
-    """
+def _evaluate(distmat, q_pids, g_pids, q_camids, g_camids, max_rank, camera_filter):
+    distmat = np.asarray(distmat)
+    if distmat.ndim != 2 or not all(distmat.shape) or not np.isfinite(distmat).all():
+        raise ValueError("distmat must be a finite, non-empty query-by-gallery matrix")
+    if not isinstance(max_rank, (int, np.integer)) or max_rank < 1:
+        raise ValueError("max_rank must be a positive integer")
+    q_pids, g_pids, q_camids, g_camids = map(
+        np.asarray, (q_pids, g_pids, q_camids, g_camids)
+    )
     num_q, num_g = distmat.shape
-
-    if num_g < max_rank:
-        max_rank = num_g
-        print(f"Note: number of gallery samples is quite small, got {num_g}")
-
-    indices = np.argsort(distmat, axis=1)
-    matches = (g_pids[indices] == q_pids[:, np.newaxis]).astype(np.int32)
-
-    # compute cmc curve for each query
-    all_cmc = []
-    all_AP = []
-    num_valid_q = 0.0  # number of valid query
-
-    for q_idx in range(num_q):
-        # get query pid and camid
-        # remove gallery samples that have the same pid and camid with query
-        """
-        q_pid = q_pids[q_idx]
-        q_camid = q_camids[q_idx]
-        order = indices[q_idx]
-        remove = (g_pids[order] == q_pid) & (g_camids[order] == q_camid) # original remove
-        """
-        remove = False  # without camid imformation remove no images in gallery
-        keep = np.invert(remove)
-        # compute cmc curve
-        raw_cmc = matches[q_idx][
-            keep
-        ]  # binary vector, positions with value 1 are correct matches
-        if not np.any(raw_cmc):
-            # this condition is true when query identity does not appear in gallery
+    for name, values, expected in (
+        ("q_pids", q_pids, num_q), ("g_pids", g_pids, num_g),
+        ("q_camids", q_camids, num_q), ("g_camids", g_camids, num_g),
+    ):
+        if values.ndim != 1 or len(values) != expected:
+            raise ValueError(f"{name} must contain {expected} aligned values")
+    max_rank = min(max_rank, num_g)
+    # Equal distances retain gallery order, making tie handling explicit.
+    indices = np.argsort(distmat, axis=1, kind="stable")
+    all_cmc, all_ap = [], []
+    for query_idx, order in enumerate(indices):
+        if camera_filter:
+            same_view = (g_pids[order] == q_pids[query_idx]) & (
+                g_camids[order] == q_camids[query_idx]
+            )
+            order = order[~same_view]
+        relevant = (g_pids[order] == q_pids[query_idx]).astype(np.int32)
+        if not np.any(relevant):
             continue
-
-        cmc = raw_cmc.cumsum()
-        cmc[cmc > 1] = 1
-
+        cumulative = relevant.cumsum()
+        cmc = np.minimum(cumulative, 1).astype(np.float64)
+        # Filtering can leave a different eligible gallery length per query.
+        # CMC remains constant after the last eligible gallery item.
+        if len(cmc) < max_rank:
+            cmc = np.pad(cmc, (0, max_rank - len(cmc)), mode="edge")
         all_cmc.append(cmc[:max_rank])
-        num_valid_q += 1.0
+        precision = cumulative / np.arange(1, len(relevant) + 1)
+        all_ap.append(float(np.sum(precision * relevant) / relevant.sum()))
+    if not all_cmc:
+        raise ValueError("No query has a relevant gallery item after protocol filtering")
+    return np.mean(all_cmc, axis=0), float(np.mean(all_ap))
 
-        # compute average precision
-        # reference: https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)#Average_precision
-        num_rel = raw_cmc.sum()
-        tmp_cmc = raw_cmc.cumsum()
-        tmp_cmc = [x / (i + 1.0) for i, x in enumerate(tmp_cmc)]
-        tmp_cmc = np.asarray(tmp_cmc) * raw_cmc
-        AP = tmp_cmc.sum() / num_rel
-        all_AP.append(AP)
 
-    assert num_valid_q > 0, "Error: all query identities do not appear in gallery"
-
-    all_cmc = np.asarray(all_cmc).astype(np.float32)
-    all_cmc = all_cmc.sum(0) / num_valid_q
-    mAP = np.mean(all_AP)
-
-    return all_cmc, mAP
+def eval_vehicleid(distmat, q_pids, g_pids, q_camids, g_camids, max_rank):
+    """Score one provided VehicleID split without camera filtering."""
+    return _evaluate(distmat, q_pids, g_pids, q_camids, g_camids, max_rank, False)
 
 
 def eval_veri(distmat, q_pids, g_pids, q_camids, g_camids, max_rank):
-    """Evaluation with veri metric
-    Key: for each query identity, its gallery images from the same camera view are discarded.
-    """
-    num_q, num_g = distmat.shape
-
-    if num_g < max_rank:
-        max_rank = num_g
-        print(f"Note: number of gallery samples is quite small, got {num_g}")
-
-    indices = np.argsort(distmat, axis=1)
-    matches = (g_pids[indices] == q_pids[:, np.newaxis]).astype(np.int32)
-
-    # compute cmc curve for each query
-    all_cmc = []
-    all_AP = []
-    num_valid_q = 0.0  # number of valid query
-
-    for q_idx in range(num_q):
-        # get query pid and camid
-        q_pid = q_pids[q_idx]
-        q_camid = q_camids[q_idx]
-
-        # remove gallery samples that have the same pid and camid with query
-        order = indices[q_idx]
-        remove = (g_pids[order] == q_pid) & (g_camids[order] == q_camid)
-        keep = np.invert(remove)
-
-        # compute cmc curve
-        raw_cmc = matches[q_idx][
-            keep
-        ]  # binary vector, positions with value 1 are correct matches
-        if not np.any(raw_cmc):
-            # this condition is true when query identity does not appear in gallery
-            continue
-
-        cmc = raw_cmc.cumsum()
-        cmc[cmc > 1] = 1
-
-        all_cmc.append(cmc[:max_rank])
-        num_valid_q += 1.0
-
-        # compute average precision
-        # reference: https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)#Average_precision
-        num_rel = raw_cmc.sum()
-        tmp_cmc = raw_cmc.cumsum()
-        tmp_cmc = [x / (i + 1.0) for i, x in enumerate(tmp_cmc)]
-        tmp_cmc = np.asarray(tmp_cmc) * raw_cmc
-        AP = tmp_cmc.sum() / num_rel
-        all_AP.append(AP)
-
-    assert num_valid_q > 0, "Error: all query identities do not appear in gallery"
-
-    all_cmc = np.asarray(all_cmc).astype(np.float32)
-    all_cmc = all_cmc.sum(0) / num_valid_q
-    mAP = np.mean(all_AP)
-
-    return all_cmc, mAP
+    """Score VeRi after removing same-identity/same-camera gallery items."""
+    return _evaluate(distmat, q_pids, g_pids, q_camids, g_camids, max_rank, True)
 
 
-def evaluate(distmat, q_pids, g_pids, q_camids, g_camids, max_rank=50):
-    return eval_veri(distmat, q_pids, g_pids, q_camids, g_camids, max_rank)
-
+def evaluate(distmat, q_pids, g_pids, q_camids, g_camids, max_rank=50, protocol="veri"):
+    evaluators = {"veri": eval_veri, "vehicleid": eval_vehicleid}
+    protocol = protocol.lower()
+    if protocol not in evaluators:
+        raise ValueError(f"Unknown retrieval protocol: {protocol!r}")
+    return evaluators[protocol](distmat, q_pids, g_pids, q_camids, g_camids, max_rank)

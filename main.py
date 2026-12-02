@@ -100,7 +100,8 @@ def main():
             queryloader = testloader_dict[name]["query"]
             galleryloader = testloader_dict[name]["gallery"]
             distmat = test(
-                model, queryloader, galleryloader, use_gpu, return_distmat=True
+                model, queryloader, galleryloader, use_gpu, return_distmat=True,
+                protocol=name,
             )
 
             if args.visualize_ranks:
@@ -151,7 +152,7 @@ def main():
                 print(f"Evaluating {name} ...")
                 queryloader = testloader_dict[name]["query"]
                 galleryloader = testloader_dict[name]["gallery"]
-                rank1 = test(model, queryloader, galleryloader, use_gpu)
+                rank1 = test(model, queryloader, galleryloader, use_gpu, protocol=name)
                 ranklogger.write(name, epoch + 1, rank1)
 
             save_checkpoint(
@@ -240,8 +241,9 @@ def test(
     queryloader,
     galleryloader,
     use_gpu,
-    ranks=[1, 5, 10, 20],
+    ranks=(1, 5, 10, 20),
     return_distmat=False,
+    protocol="veri",
 ):
     batch_time = AverageMeter()
 
@@ -307,14 +309,14 @@ def test(
     distmat = distmat.numpy()
 
     print("Computing CMC and mAP")
-    # cmc, mAP = evaluate(distmat, q_pids, g_pids, q_camids, g_camids, args.target_names)
-    cmc, mAP = evaluate(distmat, q_pids, g_pids, q_camids, g_camids)
+    cmc, mAP = evaluate(distmat, q_pids, g_pids, q_camids, g_camids, protocol=protocol)
 
     print("Results ----------")
     print(f"mAP: {mAP:.1%}")
     print("CMC curve")
     for r in ranks:
-        print("Rank-{:<3}: {:.1%}".format(r, cmc[r - 1]))
+        if 1 <= r <= len(cmc):
+            print("Rank-{:<3}: {:.1%}".format(r, cmc[r - 1]))
     print("------------------")
 
     if return_distmat:
