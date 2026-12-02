@@ -21,7 +21,7 @@ run() {
 # Core track examples
 
 run "core-mobilenet-baseline-ep10" \
-  --save-dir logs/core_repro/mobilenet_baseline_ep10 \
+  --save-dir runs/core_repro/mobilenet_baseline_ep10 \
   --height 128 \
   --width 256 \
   --max-epoch 10 \
@@ -31,7 +31,7 @@ run "core-mobilenet-baseline-ep10" \
   -a mobilenet_v3_small
 
 run "core-resnet50-re-cj-ep10" \
-  --save-dir logs/core_repro/resnet50_re_cj_ep10 \
+  --save-dir runs/core_repro/resnet50_re_cj_ep10 \
   --height 224 \
   --width 224 \
   --max-epoch 10 \
@@ -45,7 +45,7 @@ run "core-resnet50-re-cj-ep10" \
 # Extended track examples
 
 run "extended-resnet34-baseline-ep30" \
-  --save-dir logs/extended_repro/resnet34_baseline_ep30 \
+  --save-dir runs/extended_repro/resnet34_baseline_ep30 \
   --height 224 \
   --width 224 \
   --max-epoch 30 \
@@ -55,7 +55,7 @@ run "extended-resnet34-baseline-ep30" \
   -a resnet34
 
 run "extended-resnet50-re-amsgrad-ep30" \
-  --save-dir logs/extended_repro/resnet50_re_amsgrad_ep30 \
+  --save-dir runs/extended_repro/resnet50_re_amsgrad_ep30 \
   --height 224 \
   --width 224 \
   --max-epoch 30 \

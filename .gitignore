@@ -12,4 +12,5 @@ data/VehicleID/
 
 *.pth.tar
 *.pth.tar-*
+runs/
 
