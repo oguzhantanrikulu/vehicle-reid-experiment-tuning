@@ -296,7 +296,7 @@ def main():
         rebuilt = list(csv.reader(content.splitlines()))
         if archived != rebuilt:
             raise SystemExit("Archive mismatch: inspect logs and results.csv; no files were written")
-        print(f"Verified {count} archived runs against results.csv; no files were written")
+        print(f"Verified {count} curated log rows against results.csv; no files were written")
         return
     if args.output.resolve() == OUTPUT_CSV.resolve() or args.output.exists():
         parser.error("Output must be a new file; the reference results.csv is protected")

@@ -4,6 +4,8 @@
 
 The maintained parser extracts configurations and the first reported evaluation block from each of 24 curated log files. Its generated cells match the committed `results.csv`. This is an archive-consistency check. Logs alone cannot prove raw data provenance, training execution or checkpoint identity. Do not describe it as an independent reproduction.
 
+SHA256 comparison finds 20 distinct log contents among those 24 files. Four pairs reuse a baseline across sequential study stages: architecture ResNet-50 / augmentation baseline; augmentation RE+CJ / default learning rate; learning rate 1e-4 / batch 64; and batch 32 / AMSGrad optimizer. These repeats are useful comparison references, not additional independent experiments. Even distinct log contents do not by themselves prove independent random seeds.
+
 `src/eval_metrics.py` implements camera filtering for VeRi and an unfiltered score computation for one VehicleID gallery realization. The public archive's headline scores are VeRi results. Explicit protocol dispatch now prevents applying the camera filter to VehicleID automatically. Relevant ranks 2 and 4 yield AP 0.5 in the unit tests; a small gallery with query-dependent filtering yields a fixed-length CMC without a ragged-array failure.
 
 ## Interpretation limits

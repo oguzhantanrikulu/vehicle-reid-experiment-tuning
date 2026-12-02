@@ -1,6 +1,6 @@
 # Vehicle Re-Identification: Experiment Tuning
 
-An inspectable VeRi experiment archive with PyTorch training code, **24 preserved run logs**, a log-derived results table and retrieval-metric checks. The study compares backbones, augmentation, learning rate, batch size and optimizer settings.
+An inspectable VeRi experiment archive with PyTorch training code, **24 preserved log entries**, a log-derived results table and retrieval-metric checks. Four baseline files are reused across tuning stages, leaving 20 distinct file contents; the row count is not a count of independent training runs. The study compares backbones, augmentation, learning rate, batch size and optimizer settings.
 
 The strongest evidence here is the traceable experiment record and its methodological limitations. This repository does not claim a new state-of-the-art architecture or a fresh reproduction of every archived score.
 
